@@ -1,3 +1,4 @@
+
 import type { HourlyForecastItem } from '../types/weather';
 import { translations, type Language } from './i18n';
 import type { TempUnit } from './storage';
@@ -10,6 +11,8 @@ export type WeatherSceneType =
   | 'rain'
   | 'snow'
   | 'thunderstorm';
+
+export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
 
 export interface WeatherInfo {
   label: string;
@@ -114,4 +117,29 @@ export function formatDailyDate(
   }).format(date);
 
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+export function getCityTimeOfDay(timezone: string): TimeOfDay {
+  try {
+    const hourStr = new Intl.DateTimeFormat('en-GB', {
+      timeZone: timezone,
+      hour: '2-digit',
+      hour12: false,
+    }).format(new Date());
+
+    const hour = parseInt(hourStr, 10) % 24;
+
+    if (hour >= 6 && hour < 10) {
+      return 'morning';
+    }
+    if (hour >= 10 && hour < 18) {
+      return 'day';
+    }
+    if (hour >= 18 && hour < 22) {
+      return 'evening';
+    }
+    return 'night';
+  } catch {
+    return 'day';
+  }
 }

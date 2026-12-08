@@ -104,6 +104,7 @@ export async function getWeather(
       humidity: data.current.relative_humidity_2m,
       windSpeed: data.current.wind_speed_10m,
       weatherCode: data.current.weather_code,
+      isDay: false
     },
     hourly,
     daily,

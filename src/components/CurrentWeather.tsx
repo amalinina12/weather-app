@@ -3,6 +3,7 @@ import type { City, CurrentWeatherData } from '../types/weather';
 import {
   getWeatherInfo,
   formatCityTime,
+  getCityTimeOfDay,
   formatTemperature,
   formatWindSpeed,
 } from '../utils/weatherHelpers';
@@ -33,13 +34,18 @@ export function CurrentWeather({
   const [localTime, setLocalTime] = useState(() =>
     formatCityTime(timezone, lang)
   );
+  const [timeOfDay, setTimeOfDay] = useState(() =>
+    getCityTimeOfDay(timezone)
+  );
   const t = translations[lang];
 
   useEffect(() => {
     setLocalTime(formatCityTime(timezone, lang));
+    setTimeOfDay(getCityTimeOfDay(timezone));
 
     const timerId = setInterval(() => {
       setLocalTime(formatCityTime(timezone, lang));
+      setTimeOfDay(getCityTimeOfDay(timezone));
     }, 30000);
 
     return () => clearInterval(timerId);
@@ -79,6 +85,7 @@ export function CurrentWeather({
       <div className="current-main">
         <WeatherAnimation
           scene={weatherInfo.scene}
+          timeOfDay={timeOfDay}
           label={weatherInfo.label}
         />
         <div className="current-main-scrim" aria-hidden="true" />

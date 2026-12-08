@@ -15,6 +15,7 @@ export interface CurrentWeatherData {
   humidity: number;
   windSpeed: number;
   weatherCode: number;
+  isDay: boolean;
 }
 
 export interface HourlyForecastItem {
