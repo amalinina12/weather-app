@@ -1,5 +1,6 @@
 import type { City, WeatherData } from '../types/weather';
 import { translations, type Language } from '../utils/i18n';
+import { searchPopularByFirstLetter } from '../utils/popularCities';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -20,8 +21,12 @@ export async function searchCities(
   lang: Language
 ): Promise<City[]> {
   const trimmedQuery = query.trim();
-  if (trimmedQuery.length < 1) {
+  if (trimmedQuery.length === 0) {
     return [];
+  }
+
+  if (trimmedQuery.length === 1) {
+    return searchPopularByFirstLetter(trimmedQuery, lang);
   }
 
   const params = new URLSearchParams({
