@@ -1,0 +1,73 @@
+.favorites-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.favorites-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.favorites-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.favorite-chip {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.favorite-chip:hover {
+  border-color: var(--accent);
+}
+
+.favorite-chip.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.favorite-select-btn {
+  padding: 6px 10px 6px 14px;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.favorite-chip.active .favorite-select-btn {
+  color: #ffffff;
+}
+
+.favorite-remove-btn {
+  padding: 6px 10px 6px 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.favorite-remove-btn:hover {
+  color: var(--danger-text);
+}
+
+.favorite-chip.active .favorite-remove-btn {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.favorite-chip.active .favorite-remove-btn:hover {
+  color: #ffffff;
+}
