@@ -81,6 +81,7 @@ export function CurrentWeather({
           scene={weatherInfo.scene}
           label={weatherInfo.label}
         />
+        <div className="current-main-scrim" aria-hidden="true" />
         <div className="current-temp-block">
           <div className="current-temp">
             {formatTemperature(current.temperature, unit)}°{unit}
