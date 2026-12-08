@@ -9,6 +9,11 @@ const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const GEOCODING_GET_URL = 'https://geocoding-api.open-meteo.com/v1/get';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
+const NETWORK_ERROR_MESSAGE: Record<Language, string> = {
+  uk: 'Немає з’єднання з мережею. Перевірте підключення до інтернету та спробуйте ще раз.',
+  en: 'No network connection. Please check your internet connection and try again.',
+};
+
 interface GeocodingResultItem {
   id: number;
   name: string;
@@ -18,6 +23,21 @@ interface GeocodingResultItem {
   country_code?: string;
   admin1?: string;
   population?: number;
+}
+
+async function fetchWithNetworkHandling(
+  url: string,
+  lang: Language
+): Promise<Response> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    throw new Error(NETWORK_ERROR_MESSAGE[lang]);
+  }
+
+  try {
+    return await fetch(url);
+  } catch {
+    throw new Error(NETWORK_ERROR_MESSAGE[lang]);
+  }
 }
 
 export async function searchCities(
@@ -40,7 +60,11 @@ export async function searchCities(
     format: 'json',
   });
 
-  const response = await fetch(`${GEOCODING_URL}?${params.toString()}`);
+  const response = await fetchWithNetworkHandling(
+    `${GEOCODING_URL}?${params.toString()}`,
+    lang
+  );
+
   if (!response.ok) {
     throw new Error(translations[lang].weatherSearchError);
   }
@@ -68,13 +92,11 @@ export async function localizeCity(
   city: City,
   lang: Language
 ): Promise<City> {
-  // 1. Перевірка за id, назвою або координатами у локальному довіднику
   const popularMatch = findPopularCity(city, lang);
   if (popularMatch) {
     return popularMatch;
   }
 
-  // 2. Прямий запит за id до Open-Meteo
   try {
     const getParams = new URLSearchParams({
       id: city.id.toString(),
@@ -101,7 +123,6 @@ export async function localizeCity(
       }
     }
 
-    // 3. Резервний пошук за назвою + звірка координат
     const searchParams = new URLSearchParams({
       name: city.name,
       count: '10',
@@ -135,7 +156,7 @@ export async function localizeCity(
       }
     }
   } catch {
-    // Залишаємо поточні дані, якщо мережа недоступна
+    // Залишаємо поточні дані міста, якщо мережа недоступна
   }
 
   return city;
@@ -157,7 +178,11 @@ export async function getWeather(
     forecast_days: '7',
   });
 
-  const response = await fetch(`${FORECAST_URL}?${params.toString()}`);
+  const response = await fetchWithNetworkHandling(
+    `${FORECAST_URL}?${params.toString()}`,
+    lang
+  );
+
   if (!response.ok) {
     throw new Error(translations[lang].weatherLoadError);
   }
