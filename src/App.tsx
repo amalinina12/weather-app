@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { City, WeatherData } from './types/weather';
-import { getWeather } from './api/weatherApi';
+import { getWeather, localizeCity } from './api/weatherApi';
 import {
   loadFavorites,
   saveFavorites,
@@ -58,6 +58,51 @@ function App() {
   useEffect(() => {
     saveFavorites(favorites);
   }, [favorites]);
+
+  useEffect(() => {
+  let isCancelled = false;
+
+  const syncCitiesLanguage = async () => {
+    try {
+      if (selectedCity) {
+        const localized = await localizeCity(selectedCity, lang);
+
+        if (!isCancelled) {
+          setSelectedCity((prev) => {
+            if (
+              !prev ||
+              (prev.name === localized.name &&
+                prev.admin1 === localized.admin1 &&
+                prev.country === localized.country)
+            ) {
+              return prev;
+            }
+
+            return localized;
+          });
+        }
+      }
+
+      if (favorites.length > 0) {
+        const localizedFavorites = await Promise.all(
+          favorites.map((fav) => localizeCity(fav, lang))
+        );
+
+        if (!isCancelled) {
+          setFavorites(localizedFavorites);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to localize cities:', err);
+    }
+  };
+
+  syncCitiesLanguage();
+
+  return () => {
+    isCancelled = true;
+  };
+}, [lang]);
 
   useEffect(() => {
     if (!selectedCity) {

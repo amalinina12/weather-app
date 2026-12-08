@@ -1,3 +1,4 @@
+
 import type { City } from '../types/weather';
 import type { Language } from './i18n';
 
@@ -130,4 +131,36 @@ export function searchPopularByFirstLetter(
       admin1: lang === 'uk' ? city.admin1Uk : city.admin1En,
       population: city.population,
     }));
+}
+export function findPopularCity(
+  target: Pick<City, 'id' | 'name' | 'latitude' | 'longitude'>,
+  lang: Language
+): City | null {
+  const normalizedName = target.name.trim().toLowerCase();
+
+  const found =
+    POPULAR_CITIES.find((c) => c.id === target.id) ??
+    POPULAR_CITIES.find(
+      (c) =>
+        c.nameUk.toLowerCase() === normalizedName ||
+        c.nameEn.toLowerCase() === normalizedName
+    ) ??
+    POPULAR_CITIES.find(
+      (c) =>
+        Math.abs(c.latitude - target.latitude) < 0.2 &&
+        Math.abs(c.longitude - target.longitude) < 0.2
+    );
+
+  if (!found) return null;
+
+  return {
+    id: found.id,
+    name: lang === 'uk' ? found.nameUk : found.nameEn,
+    latitude: found.latitude,
+    longitude: found.longitude,
+    country: lang === 'uk' ? found.countryUk : found.countryEn,
+    countryCode: found.countryCode,
+    admin1: lang === 'uk' ? found.admin1Uk : found.admin1En,
+    population: found.population,
+  };
 }
