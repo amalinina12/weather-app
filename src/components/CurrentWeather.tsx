@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react';
 import type { City, CurrentWeatherData } from '../types/weather';
-import { getWeatherInfo, formatCityTime } from '../utils/weatherHelpers';
+import {
+  getWeatherInfo,
+  formatCityTime,
+  formatTemperature,
+  formatWindSpeed,
+} from '../utils/weatherHelpers';
+import { translations, type Language } from '../utils/i18n';
+import type { TempUnit } from '../utils/storage';
+import { WeatherAnimation } from './WeatherAnimation';
 import './CurrentWeather.css';
 
 interface CurrentWeatherProps {
@@ -9,6 +17,8 @@ interface CurrentWeatherProps {
   timezone: string;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  unit: TempUnit;
+  lang: Language;
 }
 
 export function CurrentWeather({
@@ -17,21 +27,28 @@ export function CurrentWeather({
   timezone,
   isFavorite,
   onToggleFavorite,
+  unit,
+  lang,
 }: CurrentWeatherProps) {
-  const [localTime, setLocalTime] = useState(() => formatCityTime(timezone));
+  const [localTime, setLocalTime] = useState(() =>
+    formatCityTime(timezone, lang)
+  );
+  const t = translations[lang];
 
   useEffect(() => {
-    setLocalTime(formatCityTime(timezone));
+    setLocalTime(formatCityTime(timezone, lang));
 
     const timerId = setInterval(() => {
-      setLocalTime(formatCityTime(timezone));
+      setLocalTime(formatCityTime(timezone, lang));
     }, 30000);
 
     return () => clearInterval(timerId);
-  }, [timezone]);
+  }, [timezone, lang]);
 
-  const weatherInfo = getWeatherInfo(current.weatherCode);
-  const locationSubtitle = [city.admin1, city.country].filter(Boolean).join(', ');
+  const weatherInfo = getWeatherInfo(current.weatherCode, lang);
+  const locationSubtitle = [city.admin1, city.country]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <section className="card current-weather">
@@ -46,7 +63,7 @@ export function CurrentWeather({
         <div className="current-actions">
           {localTime && (
             <div className="current-time">
-              Місцевий час: <span>{localTime}</span>
+              {t.localTime} <span>{localTime}</span>
             </div>
           )}
           <button
@@ -54,35 +71,40 @@ export function CurrentWeather({
             className={`favorite-toggle-btn ${isFavorite ? 'saved' : ''}`}
             onClick={onToggleFavorite}
           >
-            {isFavorite ? '★ В обраному' : '☆ В обране'}
+            {isFavorite ? t.inFavorites : t.addToFavorites}
           </button>
         </div>
       </div>
 
       <div className="current-main">
-        <span className="current-icon" role="img" aria-label={weatherInfo.label}>
-          {weatherInfo.icon}
-        </span>
-        <div className="current-temp">
-          {Math.round(current.temperature)}°C
+        <WeatherAnimation
+          scene={weatherInfo.scene}
+          label={weatherInfo.label}
+        />
+        <div className="current-temp-block">
+          <div className="current-temp">
+            {formatTemperature(current.temperature, unit)}°{unit}
+          </div>
+          <div className="current-desc">{weatherInfo.label}</div>
         </div>
-        <div className="current-desc">{weatherInfo.label}</div>
       </div>
 
       <div className="current-details">
         <div className="detail-item">
-          <span className="detail-label">Відчувається як</span>
+          <span className="detail-label">{t.feelsLike}</span>
           <span className="detail-value">
-            {Math.round(current.apparentTemperature)}°C
+            {formatTemperature(current.apparentTemperature, unit)}°{unit}
           </span>
         </div>
         <div className="detail-item">
-          <span className="detail-label">Вологість</span>
+          <span className="detail-label">{t.humidity}</span>
           <span className="detail-value">{current.humidity}%</span>
         </div>
         <div className="detail-item">
-          <span className="detail-label">Вітер</span>
-          <span className="detail-value">{Math.round(current.windSpeed)} км/год</span>
+          <span className="detail-label">{t.wind}</span>
+          <span className="detail-value">
+            {formatWindSpeed(current.windSpeed, unit, lang)}
+          </span>
         </div>
       </div>
     </section>

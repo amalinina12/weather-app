@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import type { City } from '../types/weather';
 import { searchCities } from '../api/weatherApi';
+import { translations, type Language } from '../utils/i18n';
 import './SearchBar.css';
 
 interface SearchBarProps {
   onSelectCity: (city: City) => void;
+  lang: Language;
 }
 
-export function SearchBar({ onSelectCity }: SearchBarProps) {
+export function SearchBar({ onSelectCity, lang }: SearchBarProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<City[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -15,10 +17,11 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const t = translations[lang];
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
+    if (trimmed.length < 1) {
       setResults([]);
       setSearchError(null);
       setIsOpen(false);
@@ -32,13 +35,14 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
 
     const timeoutId = setTimeout(async () => {
       try {
-        const cities = await searchCities(trimmed);
+        const cities = await searchCities(trimmed, lang);
         if (!isCancelled) {
           setResults(cities);
         }
       } catch (err) {
         if (!isCancelled) {
-          const message = err instanceof Error ? err.message : 'Помилка пошуку';
+          const message =
+            err instanceof Error ? err.message : t.weatherSearchError;
           setSearchError(message);
           setResults([]);
         }
@@ -47,17 +51,20 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
           setIsSearching(false);
         }
       }
-    }, 400);
+    }, 300);
 
     return () => {
       isCancelled = true;
       clearTimeout(timeoutId);
     };
-  }, [query]);
+  }, [query, lang, t.weatherSearchError]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     }
@@ -83,14 +90,17 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
   return (
     <div className="search-container" ref={containerRef}>
       <div className="search-input-wrapper">
+        <span className="search-leading-icon" aria-hidden="true">
+          🔍
+        </span>
         <input
           type="text"
           className="search-input"
-          placeholder="Введіть місто (наприклад, Київ або London)..."
+          placeholder={t.searchPlaceholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {
-            if (query.trim().length >= 2) {
+            if (query.trim().length >= 1) {
               setIsOpen(true);
             }
           }}
@@ -100,7 +110,7 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
             type="button"
             className="search-clear-btn"
             onClick={handleClear}
-            aria-label="Очистити пошук"
+            aria-label={t.clearSearch}
           >
             ✕
           </button>
@@ -110,11 +120,11 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
       {isOpen && (
         <div className="search-dropdown">
           {isSearching ? (
-            <div className="search-status">Пошук міст...</div>
+            <div className="search-status">{t.searching}</div>
           ) : searchError ? (
             <div className="search-status search-error">{searchError}</div>
           ) : results.length === 0 ? (
-            <div className="search-status">Міст не знайдено</div>
+            <div className="search-status">{t.noCitiesFound}</div>
           ) : (
             <ul className="search-results">
               {results.map((city) => {
@@ -129,10 +139,25 @@ export function SearchBar({ onSelectCity }: SearchBarProps) {
                       className="search-result-btn"
                       onClick={() => handleSelect(city)}
                     >
-                      <span className="city-name">{city.name}</span>
-                      {locationDetails && (
-                        <span className="city-details">{locationDetails}</span>
+                      {city.countryCode ? (
+                        <img
+                          src={`https://flagcdn.com/w40/${city.countryCode.toLowerCase()}.png`}
+                          alt={city.country ?? city.countryCode}
+                          className="country-flag"
+                          width={24}
+                          height={18}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="country-flag-fallback">🌍</span>
                       )}
+
+                      <div className="city-info">
+                        <span className="city-name">{city.name}</span>
+                        {locationDetails && (
+                          <span className="city-details">{locationDetails}</span>
+                        )}
+                      </div>
                     </button>
                   </li>
                 );

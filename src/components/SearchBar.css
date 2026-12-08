@@ -1,6 +1,7 @@
 .search-container {
   position: relative;
   width: 100%;
+  z-index: 30;
 }
 
 .search-input-wrapper {
@@ -9,13 +10,21 @@
   align-items: center;
 }
 
+.search-leading-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
 .search-input {
   width: 100%;
-  padding: 12px 40px 12px 16px;
+  padding: 13px 40px 13px 40px;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
   color: var(--text-main);
+  box-shadow: var(--shadow-sm);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -26,7 +35,7 @@
 
 .search-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18);
 }
 
 .search-clear-btn {
@@ -46,15 +55,15 @@
 
 .search-dropdown {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: 50;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-  max-height: 280px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dropdown);
+  max-height: 320px;
   overflow-y: auto;
 }
 
@@ -68,18 +77,43 @@
 
 .search-result-btn {
   width: 100%;
-  padding: 10px 16px;
+  padding: 11px 16px;
   background: transparent;
   border: none;
+  border-left: 4px solid transparent;
   text-align: left;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 .search-result-btn:hover {
   background-color: var(--bg-hover);
+  border-left-color: var(--accent);
+}
+
+.country-flag {
+  width: 24px;
+  height: 18px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.country-flag-fallback {
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.city-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .city-name {
@@ -93,10 +127,10 @@
 }
 
 .search-status {
-  padding: 12px 16px;
+  padding: 14px 16px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .search-error {
@@ -105,10 +139,10 @@
 
 @media (max-width: 600px) {
   .search-input {
-    padding: 10px 36px 10px 14px;
+    padding: 11px 36px 11px 38px;
   }
 
   .search-result-btn {
-    padding: 10px 14px;
+    padding: 10px 12px;
   }
 }

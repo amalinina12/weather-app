@@ -1,3 +1,4 @@
+import { translations, type Language } from '../utils/i18n';
 import './StatusMessage.css';
 
 interface StatusMessageProps {
@@ -5,6 +6,7 @@ interface StatusMessageProps {
   error?: string | null;
   onRetry?: () => void;
   emptyMessage?: string;
+  lang: Language;
 }
 
 export function StatusMessage({
@@ -12,12 +14,15 @@ export function StatusMessage({
   error = null,
   onRetry,
   emptyMessage,
+  lang,
 }: StatusMessageProps) {
+  const t = translations[lang];
+
   if (isLoading) {
     return (
       <div className="card status-card" role="status" aria-live="polite">
         <div className="spinner" aria-hidden="true" />
-        <p className="status-text">Завантаження прогнозу погоди...</p>
+        <p className="status-text">{t.loadingWeather}</p>
       </div>
     );
   }
@@ -27,12 +32,8 @@ export function StatusMessage({
       <div className="card status-card status-error-card" role="alert">
         <p className="status-error-text">{error}</p>
         {onRetry && (
-          <button
-            type="button"
-            className="retry-btn"
-            onClick={onRetry}
-          >
-            Спробувати ще раз
+          <button type="button" className="retry-btn" onClick={onRetry}>
+            {t.retry}
           </button>
         )}
       </div>

@@ -4,7 +4,9 @@ export interface City {
   latitude: number;
   longitude: number;
   country?: string;
+  countryCode?: string;
   admin1?: string;
+  population?: number;
 }
 
 export interface CurrentWeatherData {

@@ -1,4 +1,5 @@
 import type { City } from '../types/weather';
+import { translations, type Language } from '../utils/i18n';
 import './FavoritesList.css';
 
 interface FavoritesListProps {
@@ -6,6 +7,7 @@ interface FavoritesListProps {
   activeCityId: number | null;
   onSelectCity: (city: City) => void;
   onRemoveCity: (cityId: number) => void;
+  lang: Language;
 }
 
 export function FavoritesList({
@@ -13,18 +15,23 @@ export function FavoritesList({
   activeCityId,
   onSelectCity,
   onRemoveCity,
+  lang,
 }: FavoritesListProps) {
   if (favorites.length === 0) {
     return null;
   }
 
+  const t = translations[lang];
+
   return (
-    <section className="favorites-section" aria-label="Обрані міста">
-      <span className="favorites-label">Обрані:</span>
+    <section className="favorites-section" aria-label={t.favoritesLabel}>
+      <span className="favorites-label">{t.favoritesLabel}</span>
       <div className="favorites-list">
         {favorites.map((city) => {
           const isActive = city.id === activeCityId;
-          const label = city.country ? `${city.name}, ${city.country}` : city.name;
+          const label = city.country
+            ? `${city.name}, ${city.country}`
+            : city.name;
 
           return (
             <div
@@ -42,7 +49,7 @@ export function FavoritesList({
                 type="button"
                 className="favorite-remove-btn"
                 onClick={() => onRemoveCity(city.id)}
-                aria-label={`Видалити ${city.name} з обраного`}
+                aria-label={`${t.removeFavorite}: ${city.name}`}
               >
                 ✕
               </button>

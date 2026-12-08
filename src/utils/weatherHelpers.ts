@@ -1,42 +1,77 @@
 import type { HourlyForecastItem } from '../types/weather';
+import { translations, type Language } from './i18n';
+import type { TempUnit } from './storage';
+
+export type WeatherSceneType =
+  | 'clear'
+  | 'partly-cloudy'
+  | 'cloudy'
+  | 'fog'
+  | 'rain'
+  | 'snow'
+  | 'thunderstorm';
 
 export interface WeatherInfo {
   label: string;
   icon: string;
+  scene: WeatherSceneType;
 }
 
-export function getWeatherInfo(code: number): WeatherInfo {
+export function getWeatherInfo(code: number, lang: Language): WeatherInfo {
+  const labels = translations[lang].weatherCodes;
+
   if (code === 0) {
-    return { label: 'Ясно', icon: '☀️' };
+    return { label: labels.clear, icon: '☀️', scene: 'clear' };
   }
   if (code === 1 || code === 2) {
-    return { label: 'Переважно ясно', icon: '🌤️' };
+    return { label: labels.partlyCloudy, icon: '🌤️', scene: 'partly-cloudy' };
   }
   if (code === 3) {
-    return { label: 'Хмарно', icon: '☁️' };
+    return { label: labels.cloudy, icon: '☁️', scene: 'cloudy' };
   }
   if (code === 45 || code === 48) {
-    return { label: 'Туман', icon: '🌫️' };
+    return { label: labels.fog, icon: '🌫️', scene: 'fog' };
   }
   if (code >= 51 && code <= 57) {
-    return { label: 'Мряка', icon: '🌦️' };
+    return { label: labels.drizzle, icon: '🌦️', scene: 'rain' };
   }
   if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
-    return { label: 'Дощ', icon: '🌧️' };
+    return { label: labels.rain, icon: '🌧️', scene: 'rain' };
   }
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-    return { label: 'Сніг', icon: '❄️' };
+    return { label: labels.snow, icon: '❄️', scene: 'snow' };
   }
   if (code >= 95 && code <= 99) {
-    return { label: 'Гроза', icon: '⛈️' };
+    return { label: labels.thunderstorm, icon: '⛈️', scene: 'thunderstorm' };
   }
 
-  return { label: 'Невідомо', icon: '🌡️' };
+  return { label: labels.unknown, icon: '🌡️', scene: 'partly-cloudy' };
 }
 
-export function formatCityTime(timezone: string): string {
+export function formatTemperature(tempCelsius: number, unit: TempUnit): number {
+  if (unit === 'F') {
+    return Math.round((tempCelsius * 9) / 5 + 32);
+  }
+  return Math.round(tempCelsius);
+}
+
+export function formatWindSpeed(
+  speedKmh: number,
+  unit: TempUnit,
+  lang: Language
+): string {
+  if (unit === 'F') {
+    const mph = Math.round(speedKmh * 0.621371);
+    return lang === 'uk' ? `${mph} миль/год` : `${mph} mph`;
+  }
+  const kmh = Math.round(speedKmh);
+  return lang === 'uk' ? `${kmh} км/год` : `${kmh} km/h`;
+}
+
+export function formatCityTime(timezone: string, lang: Language): string {
+  const locale = lang === 'uk' ? 'uk-UA' : 'en-US';
   try {
-    return new Intl.DateTimeFormat('uk-UA', {
+    return new Intl.DateTimeFormat(locale, {
       timeZone: timezone,
       weekday: 'short',
       day: 'numeric',
@@ -53,32 +88,26 @@ export function formatHour(isoTime: string): string {
   return isoTime.slice(11, 16);
 }
 
-export function getThreeHourForecast(
+export function getDayThreeHourForecast(
   hourly: HourlyForecastItem[],
-  timezone: string
+  dayDate: string
 ): HourlyForecastItem[] {
-  const currentCityIso = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-    .format(new Date())
-    .replace(' ', 'T');
-
-  const upcomingHours = hourly.filter((item) => item.time >= currentCityIso);
-
-  return upcomingHours.slice(0, 24).filter((_, index) => index % 3 === 0);
+  const dayHours = hourly.filter((item) => item.time.startsWith(dayDate));
+  return dayHours.filter((_, index) => index % 3 === 0);
 }
-export function formatDailyDate(dateStr: string, index: number): string {
+
+export function formatDailyDate(
+  dateStr: string,
+  index: number,
+  lang: Language
+): string {
   if (index === 0) {
-    return 'Сьогодні';
+    return translations[lang].today;
   }
 
+  const locale = lang === 'uk' ? 'uk-UA' : 'en-US';
   const date = new Date(`${dateStr}T12:00:00`);
-  const formatted = new Intl.DateTimeFormat('uk-UA', {
+  const formatted = new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
