@@ -193,8 +193,19 @@ function App() {
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1 className="app-title">{t.appTitle}</h1>
+      <header className="app-header">
+  <div className="app-brand">
+    <h1 className="app-title">{t.appTitle}</h1>
+    <img
+      src="./favicon.png"
+      alt=""
+      className="app-logo"
+      width={36}
+      height={36}
+    />
+  </div>
 
+</header>
         <div className="header-controls">
           <div className="control-group" role="group" aria-label="Theme">
             <button

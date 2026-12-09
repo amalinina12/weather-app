@@ -2,7 +2,7 @@ export type Language = 'uk' | 'en';
 
 export const translations = {
   uk: {
-    appTitle: 'Прогноз погоди',
+    appTitle: 'Прогноз погоди SkyMood',
     themeLight: '☀️',
     themeDark: '🌙',
     searchPlaceholder: 'Введіть місто',
@@ -45,7 +45,7 @@ export const translations = {
     },
   },
   en: {
-    appTitle: 'Weather Forecast',
+    appTitle: 'SkyMood Weather Forecast',
     themeLight: '☀️',
     themeDark: '🌙',
     searchPlaceholder: 'Enter a city',
