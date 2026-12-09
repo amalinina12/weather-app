@@ -1,50 +1,86 @@
-# React + TypeScript + Vite
+# 🌤️ SkyMood — Вебзастосунок прогнозу погоди
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**SkyMood** — сучасний двомовний SPA-застосунок для перегляду актуальної погоди, погодинного та тижневого прогнозів із процедурною 2D-анімацією атмосферних явищ і фаз доби в реальному часі.
 
-Currently, two official plugins are available:
+🔗 **Демо-версія застосунку:** [https://skymood-weather.vercel.app/](https://skymood-weather.vercel.app/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## Expanding the ESLint configuration
+## ✨ Основні можливості
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+* **Детальна метеоінформація:** поточна температура, температура за відчуттями, вологість повітря, швидкість вітру, погодинний прогноз із кроком у 3 години (на сьогодні та завтра) і прогноз на 7 днів.
+* **Динамічна 2D-анімація на HTML5 Canvas:**
+  * 7 погодних сцен (ясно, мінлива хмарність, хмарно, туман, дощ із бризками, снігопад, гроза з блискавками).
+  * 4 реалістичні фази доби (**ранок**, **день**, **вечір**, **ніч**), що визначаються автоматично за локальним часовим поясом обраного міста, із багатошаровими силуетами пагорбів та ранковим туманом.
+* **Гібридний пошук міст:**
+  * Миттєві підказки вже з **1-ї літери** завдяки вбудованому довіднику популярних міст України та світу.
+  * Глобальний пошук від **2-х символів** через Open-Meteo Geocoding API із сортуванням результатів за чисельністю населення.
+* **Повна двомовність (`UA` / `EN`) із синхронізацією міст:** під час перемикання мови інтерфейсу автоматично перекладається не лише текст сторінки та опис погоди, а й назва, регіон і країна поточного та збережених міст (за ідентифікатором, назвою та координатами).
+* **Персоналізація та збереження стану:** перемикання світлої й темної тем оформлення, вибір одиниць вимірювання (`°C` / `°F`) та панель обраних міст для швидкого переходу між локаціями. Усі налаштування зберігаються у `localStorage`.
+* **Відмовостійкість в офлайн-режимі:** перехоплення мережевих помилок із виведенням зрозумілого повідомлення про відсутність з’єднання та кнопкою повторного запиту.
 
-- Configure the top-level `parserOptions` property like this:
+---
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+## 🛠️ Технологічний стек та API
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+* **Frontend:** React, TypeScript, Vite
+* **Графіка та стилізація:** HTML5 Canvas API (60 FPS рендеринг), CSS3 (CSS-змінні для світлої та темної тем)
+* **Зовнішні сервіси:**
+  * [Open-Meteo Weather Forecast API](https://open-meteo.com/) — метеорологічні дані та часові пояси
+  * [Open-Meteo Geocoding API](https://open-meteo.com/) — пошук та локалізація географічних об’єктів
+  * [FlagCDN](https://flagcdn.com/) — відображення прапорів країн у результатах пошуку та списку обраних міст
+* **Хостинг:** Vercel
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+---
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+## 📂 Структура проєкту
+
+```text
+├── public/                     # Статичні ресурси та логотип-іконка SkyMood
+├── src/
+│   ├── api/
+│   │   └── weatherApi.ts       # Запити до Open-Meteo, локалізація міст, обробка офлайн-помилок
+│   ├── components/
+│   │   ├── CurrentWeather.tsx  # Картка поточної погоди, локальний час, керування обраними містами
+│   │   ├── WeatherAnimation.tsx# Процедурна 2D-анімація неба, фаз доби, ландшафту та опадів
+│   │   └── WeatherAnimation.css# Стилі контейнера анімації та градієнтного перекриття
+│   ├── types/
+│   │   └── weather.ts          # TypeScript-інтерфейси для міст і метеоданих
+│   ├── utils/
+│   │   ├── i18n.ts             # Словники української та англійської локалізацій
+│   │   ├── popularCities.ts    # Локальна база популярних міст України та світу
+│   │   ├── storage.ts          # Типи та утиліти для роботи з localStorage
+│   │   └── weatherHelpers.ts   # Мапінг кодів погоди WMO, конвертація °C/°F, визначення фази доби
+│   ├── App.tsx                 # Головний компонент, керування станом, пошуком і вкладками прогнозу
+│   ├── App.css                 # Глобальні стилі, теми оформлення та адаптивна сітка
+│   └── main.tsx                # Точка входу застосунку
+└── index.html                  # Базовий HTML-шаблон із підключенням favicon
+
+## 🚀 Інструкція із запуску локально
+Для запуску проєкту на локальному комп'ютері потрібен встановлений Node.js (версія 18 або новіша) та npm.
+
+Клонуйте репозиторій:
+
+git clone https://github.com/amalinina12/weather-app.git
+
+Перейдіть до директорії проєкту:
+
+cd weather-app
+
+Встановіть залежності:
+
+npm install
+
+Запустіть локальний сервер:
+
+npm run dev
+
+Відкрийте адресу, зазначену в терміналі (зазвичай http://localhost:5173/).
+
+Для створення production-збірки використовуйте:
+
+npm run build
+
+##Застосунок розгорнуто на Vercel.
+
+Після кожного оновлення основної гілки main GitHub автоматично запускає нове розгортання через інтеграцію з Vercel.
